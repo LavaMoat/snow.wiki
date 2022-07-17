@@ -10,19 +10,6 @@ within the webpage, and by that can determine how windows will be installed when
 
 Here's why this is important, and why this was never solved before:
 
-* [The Evolution of Code Execution in Websites](#the-evolution-of-code-execution-in-websites)
-* [The iFrames Headache](#the-iframes-headache)
-* [Snow](#snow)
-* [Why snow solves a non trivial problem](#why-snow-solves-a-non-trivial-problem)
-   * [inserters](#inserters)
-   * [listeners](#listeners)
-   * [attributes](#attributes)
-   * [html](#html)
-   * [open](#open)
-   * [natives](#natives)
-* [Is it production ready?](#Is-it-production-ready?)
-   * [Reach out!](#Reach-out!)
-
 ## The Evolution of Code Execution in Websites
 
 The web security space has grown a lot in the past years, and lately faces a
