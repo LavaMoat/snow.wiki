@@ -246,7 +246,7 @@ that is born out of this action before returning it (see [open.js](https://githu
 ### natives
 
 This is a very important and the most unique part of the hermetic concept (and this
-is why you see weird `natives[...]` all over the code).
+is why you see weird `securely` usages all over the code).
 It comes down to the understanding that protecting window initializing APIs must be done
 in a protected way!
 
@@ -258,8 +258,8 @@ So for example, if our `document.appendChild` hook uses for some reason `Array.p
 API, we must make sure the API we use cannot be hooked by an attacker, otherwise they can
 cancel our protection while its being executed.
 
-This is done by using a technique called `natives management` -
-learn more about it by seeing [natives.js](https://github.com/weizman/snow/blob/main/src/natives.js).
+This is done by using third party package `securely` which helps out with this exactly -
+learn more about it by seeing [securely.js](https://github.com/weizman/snow/blob/main/src/securely.js).
 
 ## Is it production ready?
 
