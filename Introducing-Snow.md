@@ -1,3 +1,5 @@
+# Snow ❄️
+
 > **S**ecuring **N**ested **O**wnership of **W**indows
 
 `Snow` aspires to standardize how to recursively own newborn windows within a browser webpage,
