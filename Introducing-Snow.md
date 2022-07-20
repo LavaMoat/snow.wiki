@@ -167,7 +167,7 @@ iframeWindow.alert(iframeWindow !== window.top);
 ```
 
 handling inserters is rather simple, we simply overwrite the insertions APIs under the window
-to take care of a newborn window within it before passing it on to its creator (see [inserters.js](https://github.com/weizman/snow/blob/main/src/inserters.js))
+to take care of a newborn window within it before passing it on to its creator (see [inserters.js](https://github.com/lavamoat/snow/blob/main/src/inserters.js))
 
 ### listeners
 
@@ -186,7 +186,7 @@ ifr.addEventListener('load', (e) => {
 document.head.appendChild(ifr);
 ```
 
-solution is similar as before, hook it as well (see [listeners.js](https://github.com/weizman/snow/blob/main/src/listeners.js))
+solution is similar as before, hook it as well (see [listeners.js](https://github.com/lavamoat/snow/blob/main/src/listeners.js))
 
 ### attributes
 
@@ -215,7 +215,7 @@ document.head.appendChild(ifr);
 
 What we do here, is to strip down any load attributes and channel them through the
 mentioned above listeners hook, so we don't harm the original intention of attaching some
-load event listener to the element. (see [attributes.js](https://github.com/weizman/snow/blob/main/src/attributes.js))
+load event listener to the element. (see [attributes.js](https://github.com/lavamoat/snow/blob/main/src/attributes.js))
 
 ### html
 
@@ -230,7 +230,7 @@ This is much harder to hook, because realizing there's a frame hidden in that
 string can be very tricky. The idea here is to turn that html string into an actual
 DOM tree, strip down any onload attributes that might be used to manipulate that frame,
 and then right after letting the real call modify the real DOM - take that newborn window
-and hook it as well (see [html.js](https://github.com/weizman/snow/blob/main/src/html.js)).
+and hook it as well (see [html.js](https://github.com/lavamoat/snow/blob/main/src/html.js)).
 
 ### open
 
@@ -241,7 +241,7 @@ open("").alert.call(window, this.window !== window.top);
 ```
 
 Hooking that is very straight forward, simply handle the new window
-that is born out of this action before returning it (see [open.js](https://github.com/weizman/snow/blob/main/src/open.js)).
+that is born out of this action before returning it (see [open.js](https://github.com/lavamoat/snow/blob/main/src/open.js)).
 
 ### natives
 
@@ -259,7 +259,7 @@ API, we must make sure the API we use cannot be hooked by an attacker, otherwise
 cancel our protection while its being executed.
 
 This is done by using third party package `securely` which helps out with this exactly -
-learn more about it by seeing [securely.js](https://github.com/weizman/snow/blob/main/src/securely.js).
+learn more about it by seeing [securely.js](https://github.com/lavamoat/snow/blob/main/src/securely.js).
 
 ## Is it production ready?
 
