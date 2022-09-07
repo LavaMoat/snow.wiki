@@ -15,11 +15,13 @@ SNOW(win => console.log('new window is born under main realm: ', win));
 This ability exists for extensions (with the `all_frames: true` property), but `Snow` brings it
 to non extension javascript with the same privileges as the web app.
 
-* [Test](https://lavamoat.github.io/snow/demo/) `Snow` for yourself with this live demo!
+* [Test](https://lavamoat.github.io/snow/demo/) `Snow` for yourself with this live CTF DEMO! (can you bypass `snow` and pop an `alert` message?)
 * [Visit](https://github.com/lavamoat/snow) the repo to access the shim and learn how to install and use `snow`
 * `Snow` is still experimental ⚠️ - your [help](#contribute) is highly appreciated!
 
-Here's why this is important, why this was never solved before and why we think this should be a standard browser builtin API:
+**Here's why this is important, why this was never solved before and why we think this should be a standard browser builtin API:**
+
+> _[skip](#snow) the motivation part to the introduction of `snow` part_
 
 ## The Evolution of Code Execution in Websites
 
