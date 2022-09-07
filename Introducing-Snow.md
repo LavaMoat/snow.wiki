@@ -2,18 +2,29 @@
 
 > **S**ecuring **N**ested **O**wnership of **W**indows
 
-`Snow` aspires to standardize how to recursively own newborn windows within a browser webpage,
-from the context of the webpage itself.
+`Snow` aspires to **standardize how to recursively own newborn same origin windows (aka iframes/realms) within a browser web app**, 
+from the context of the app itself, and ideally to [**achieve that goal as a browser builtin API**](#snow-as-a-browser-builtin-api) in the future.
 
-With `Snow` you can for the first time manipulate any new window that comes to life
-within the webpage, and by that can determine how windows will be installed when created.
+Until then, it comes in the form of a shim that once applied to the page exposes an API that when is 
+provided with a callback, will make sure to **call it with every new window that is being introduced under the current realm, before its creator gets a hold on it**.
 
-Here's why this is important, and why this was never solved before:
+```javascript
+SNOW(win => console.log('new window is born under main realm: ', win));
+```
+
+This ability exists for extensions (with the `all_frames: true` property), but `Snow` brings it
+to non extension javascript with the same privileges as the web app.
+
+* [Test](https://lavamoat.github.io/snow/demo/) `Snow` for yourself with this live demo!
+* [Visit](https://github.com/lavamoat/snow) the repo to access the shim and learn how to install and use `snow`
+* `Snow` is still experimental ⚠️ - your [help](#contribute) is highly appreciated!
+
+Here's why this is important, why this was never solved before and why we think this should be a standard browser builtin API:
 
 ## The Evolution of Code Execution in Websites
 
 The web security space has grown a lot in the past years, and lately faces a
-new and improved version of a traditional problem - unwanted code execution in websites.
+new and improved version of a traditional problem - **unwanted code execution in websites**.
 
 Back then, the problem occurred mostly due to code execution
 allowing vulnerabilities, such as [XSS](https://owasp.org/www-community/attacks/xss/), that were widely popular and approachable for attackers.
@@ -23,7 +34,7 @@ Such vulnerabilities allowed attackers to achieve [Cross Site Scripting](https:/
 These issues were addressed in various ways such as the famous [CSP](https://content-security-policy.com/) mechanizm,
 but the web security industry later learned that such solutions were
 insufficient for addressing the problem, especially due to the
-evolution of the unwanted code execution problem, such as the [supply chain attacks]().
+evolution of the unwanted code execution problem, such as the supply chain attacks.
 
 The supply chain attacks problem became more serious lately since the mass
 adoption of third party libraries based development.
@@ -31,10 +42,12 @@ adoption of third party libraries based development.
 Essentially it means that an attacker no longer has to break down the main website in order to obtain code execution -
 hacking (or delivering) a specific third party library that is being used by the website can achieve a similar impact.
 
-Now this step of the evolution brings us to a point where CSP can't necessarily help us address the issue.  
+Now this step of the evolution brings us to a point where CSP can't necessarily help us fully address the issue.  
 In the vulnerability disclosure article I wrote
 [Chromium Based Browsers Full CSP Bypass Zero Day (CVE-2020-6519)](https://weizman.github.io/?csp-bypass-vul)
 I talk more about why is that.
+
+**It's about wrapping our head around the dangers that lie within same origin attacks rather than only worrying about cross origin hazards.**
 
 So web security companies who saw that coming, began working on client side based solutions, by providing better
 monitoring tools for javascript activity in the browser.
@@ -44,9 +57,9 @@ in the website, monitors the activity of the different code that is being execut
 which of these activities were illegitimate, if any".
 
 The idea of monitoring javascript activity in the website is accomplished by hooking (overriding) functions that
-are considered by the solution provider as "sensitive".
+are considered by the solution provider as "sensitive". Also known as monkey patching.
 
-So for example, we can tell for sure that no matter what the attacker wishes to accomplish by executing javascript code
+So just as a slim example, we can tell for sure that no matter what the attacker wishes to accomplish by executing javascript code
 in the website, they would probably want to exfiltrate the result of
 their execution somehow (e.g. stealing cookies and then sending them to your evil server):
 
@@ -80,15 +93,15 @@ which allows attackers to easily bypass them and effectively cancel their soluti
 
 ## The iFrames Headache
 
-considering the fetch API example from above, let's assume an attacker gains a code execution on a website,
-and after they stole some cookies, they want to exfiltrate the stolen data back to their servers.
+considering the fetch API example from above, let's assume an attacker gains code execution on a website,
+and after they steal some cookies, they want to exfiltrate the stolen data back to their servers.
 On first thought, this might not seem as an easy task, now that `window.fetch` is hooked and being monitored.
 
 Lucky (for the attacker) we can use the power of iframes.
 
 I mean after all, every window that comes to life within the webpage has its own APIs initialized, including fetch API.
-So instead of using the top window's fetch API (which is hooked), an attacker can simply create a new window
-by appending to the DOM a new `iframe` element and then use its window's fetch API:
+So instead of using the top window's fetch API (which is hooked), an attacker can simply **create a new window**
+**by appending to the DOM a new `iframe` element and then use its window's fetch API**:
 
 ```javascript
 // pseudo code
@@ -120,7 +133,7 @@ to serve as a standard solution to this problem, a solution that covers all poss
 scenarios and promises full control on every new window in the webpage.** (no private
 solution either in my opinion, but I can't commit to that statement)
 
-That's what `snow` comes to solve - it is a simple js library with a very simple API
+That's what `snow` comes to solve - it is a simple js shim with a very simple API
 that by giving a callback makes sure to execute it on every window that is initiated in the
 webpage before its creator gets to manipulate it.
 
@@ -141,8 +154,8 @@ This will make sure to hook fetch API on every new window in the webpage!
 
 ## Why snow solves a non trivial problem
 
-implementing `snow` is not a trivial thing to do mostly due to the necessity of the
-solution being hermetic.
+implementing `snow` is not a trivial thing to do mostly due to the **necessity of the**
+**solution being hermetic**.
 
 In order for it to fully work, all possible ways of creating new windows in the webpage
 must be hooked and taken care of, so there won't be any holes for attackers to exploit.
@@ -150,7 +163,10 @@ must be hooked and taken care of, so there won't be any holes for attackers to e
 Meaning, if there's even a single way for attackers to create a new window without going through
 `snow`, then as said earlier - the whole idea is canceled.
 
-Either there's no way, or there's no solution.
+**Either there's no way, or there's no solution.**
+
+> _If diving into the technical part of the solution feels like to much to you, I highly recommend you skip over_
+> _to the [arguments we make](#snow-as-a-browser-builtin-api) on why such capability is missing as a builtin API in the browser._
 
 Here's how it's done:
 
@@ -247,12 +263,12 @@ that is born out of this action before returning it (see [open.js](https://githu
 
 This is a very important and the most unique part of the hermetic concept (and this
 is why you see weird `securely` usages all over the code).
-It comes down to the understanding that protecting window initializing APIs must be done
-in a protected way!
+It comes down to the understanding that **protecting window initializing APIs must be done**
+**in a protected way!**
 
 This is a concept that is hard to explain without diving deep into it, but the bottom line is
-that we want to assure our protecting hooks use APIs safely that cannot be tampered and
-interfered by anyone from outside.
+that we want to **assure our protecting hooks use APIs safely that cannot be tampered and**
+**interfered by anyone from outside**.
 
 So for example, if our `document.appendChild` hook uses for some reason `Array.prototype.slice`
 API, we must make sure the API we use cannot be hooked by an attacker, otherwise they can
@@ -261,10 +277,16 @@ cancel our protection while its being executed.
 This is done by using third party package `securely` which helps out with this exactly -
 learn more about it by seeing [securely.js](https://github.com/lavamoat/snow/blob/main/src/securely.js).
 
+However, we highly recommend to learn about [SES](https://github.com/endojs/endo) effort which is a standard in the making on how to effectively deal with this issue.
+
+### more!
+
+Much more. Creating new realms in a web page can be done in so many ways, and `snow` is an ongoing attempt to secure all of them.
+
 ## Is it production ready?
 
-Even though the hard part of proving this is fully possible and fully secure is done, There
-are still some reasons why `Snow` is not production ready:
+**Securing `snow` fully is an ongoing mission in which `snow` made a tremendous progress in mapping all the possible ways to create new realms.**
+In addition to the security aspect, `snow` being a javascript based solution forces it to deal with further difficult challenges such as:
 
 1. Browsers Support - All efforts went toward making sure `Snow` works smoothly with no errors on Chromium
 based browsers, it was not tested on Firefox/Safari. Help with applying support in these to this
@@ -277,6 +299,20 @@ that will cut performance almost entirely, but it will serve extension products 
 3. Security - `Snow` is worthless if it's not fully secure. What mainly lead this project was to make sure
 it is hermetically secured, so it is very safe to use. 
 However, this project is new and any help on the security side will be much appreciated!
+
+## Snow as a browser builtin API
+
+The best way to get `snow` ready to use in all dimensions described above is to ship it as a **builtin part of the browser**.
+Achieving so will allow a fast and fully secure way to guarantee first access to newborn realms in the web app.
+
+We imagine that such API will resemble CSP or Service Workers in how they are the **sole privilege of the web app itself to use**. 
+In other words, just as only the web app itself can be the one setting CSP rules, we hope to see `snow` as a **builtin API in the browser**
+**that can only be used by the web app itself**.
+
+It only makes sense that the web app will have **full control over new same origin realms that rise up under its domain**, with which it could 
+defend against attackers, shape realms to its satisfaction and generally control what happens under its realm - including child realms!
+
+Important to note that such API (just like `snow`) **won't have such effect on cross origin realms** as those cannot affect the first realm similarly.
 
 ### Reach out!
 
