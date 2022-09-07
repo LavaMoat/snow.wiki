@@ -321,3 +321,14 @@ Want me to focus on specific aspects of this project? feel free to reach out in 
 Feedback or any help are highly appreciated!
 
 I hope you'd find `Snow` as exciting as I do :)
+
+
+## Supporters
+
+Funded by [Consensys 💙](https://github.com/consensys)
+
+Maintained and developed by [MetaMask 🦊](https://github.com/MetaMask)
+
+Invented and developed by [Gal Weizman 👋🏻](https://weizman.github.io/)
+
+Runs on [Securely 🔒](https://github.com/lavamoat/securely)
