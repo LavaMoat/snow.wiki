@@ -314,7 +314,7 @@ defend against attackers, shape realms to its satisfaction and generally control
 
 Important to note that such API (just like `snow`) **won't have such effect on cross origin realms** as those cannot affect the first realm similarly.
 
-### Reach out!
+## Reach out!
 
 Can you help with any of the above? Do you have any insights on possible solutions? 
 Want me to focus on specific aspects of this project? feel free to reach out in any way.
